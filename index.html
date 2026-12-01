@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моя компания — качественные товары с быстрой доставкой</title>
+<style>
+:root{
+  --blue:#2176FF; --blue-d:#106CFF; --dark:#11151C; --text:#343E45;
+  --muted:#BCC4D5; --bg:#F5F6F8; --border:#E3E7EC;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--blue);text-decoration:none}
+img{max-width:100%;display:block}
+.container{max-width:1200px;margin:0 auto;padding:0 16px}
+
+/* Шапка */
+.topbar{background:rgba(17,21,28,.92);color:var(--muted);font-size:12px}
+.topbar .container{display:flex;justify-content:space-between;gap:16px;padding:8px 16px}
+.topbar a{color:var(--muted)}
+.topbar a:hover{color:#fff}
+.header{background:var(--dark);position:sticky;top:0;z-index:100;box-shadow:0 3px 12px rgba(52,62,69,.15)}
+.header .container{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:14px 16px}
+.logo{color:#fff;font-weight:700;font-size:20px;letter-spacing:.3px;white-space:nowrap}
+.logo span{color:var(--blue)}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav button{background:none;border:none;color:var(--muted);font:inherit;font-size:13px;text-transform:uppercase;letter-spacing:.5px;padding:8px 12px;cursor:pointer;border-radius:6px;position:relative}
+.nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav button.active{color:#fff;background:rgba(33,118,255,.25)}
+.cart-badge{display:inline-block;min-width:18px;padding:1px 5px;margin-left:4px;background:var(--blue);color:#fff;border-radius:9px;font-size:11px;font-weight:700;text-align:center}
+.cart-badge.hidden{display:none}
+
+/* Кнопки */
+.btn{display:inline-block;background:var(--blue);color:#fff;border:1px solid var(--blue);padding:10px 22px;font:inherit;font-size:14px;font-weight:600;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--blue-d);border-color:var(--blue-d)}
+.btn--ghost{background:transparent;color:var(--blue)}
+.btn--ghost:hover{background:rgba(33,118,255,.08)}
+.btn--sm{padding:6px 14px;font-size:13px}
+
+/* Страницы */
+.page{display:none}
+.page.active{display:block}
+.hero{background:#314F9F;color:#fff;padding:64px 0}
+.hero--purple{background:#5B40D7}
+.hero--cream{background:#F9EBE0;color:var(--dark)}
+.hero h1{font-size:36px;line-height:1.2;margin-bottom:14px;max-width:640px}
+.hero h2{font-size:30px;line-height:1.2;margin-bottom:14px}
+.hero p{max-width:560px;font-size:16px}
+.section{padding:56px 0}
+.section h2{color:var(--dark);font-size:26px;margin-bottom:6px}
+.section .sub{color:#78838C;margin-bottom:28px}
+.grid{display:grid;gap:20px}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:960px){.grid-3,.grid-4{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:28px}}
+@media(max-width:560px){.grid-3,.grid-4{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:22px}
+.card h3{color:var(--dark);font-size:17px;margin-bottom:6px}
+.plain{font-size:20px;text-align:center;color:var(--dark);font-weight:700;margin-bottom:8px}
+
+/* Каталог */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.chip{border:1px solid var(--border);background:#fff;color:var(--text);font:inherit;font-size:13px;padding:7px 16px;border-radius:20px;cursor:pointer}
+.chip.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.search-catalog{width:100%;max-width:420px;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font:inherit;margin-bottom:24px}
+.pcard{background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;height:190px;background:#EEF1F4;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph.ph-fallback::after{content:attr(data-cat);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#9AA6B2}
+.pinfo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pcat{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#9AA6B2}
+.pname{color:var(--dark);font-weight:600;min-height:40px}
+.prow{display:flex;align-items:baseline;gap:8px}
+.price{color:var(--dark);font-weight:700;font-size:18px}
+.old{color:#9AA6B2;text-decoration:line-through;font-size:13px}
+.pfoot{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.tags{display:flex;gap:6px}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:var(--dark);color:#fff}
+.badge--new{background:#0E9F5B}
+.badge--disc{background:#EEF1F4;color:#5B6A76}
+
+/* Корзина */
+.cart-layout{display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start}
+@media(max-width:860px){.cart-layout{grid-template-columns:1fr}}
+.citem{display:grid;grid-template-columns:84px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px}
+.citem img{width:84px;height:64px;object-fit:cover;border-radius:6px;background:#EEF1F4}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.qty button{border:none;background:#fff;width:28px;height:28px;cursor:pointer;font-size:15px;color:var(--text)}
+.qty span{min-width:32px;text-align:center;color:var(--dark);font-weight:600}
+.sum{font-weight:700;color:var(--dark);text-align:right;min-width:90px}
+.link-danger{color:#D23B3B;cursor:pointer;background:none;border:none;font:inherit;font-size:13px}
+.summary{background:#fff;border:1px solid var(--border);border-radius:10px;padding:20px;position:sticky;top:80px}
+.summary .row{display:flex;justify-content:space-between;margin-bottom:10px}
+.summary .total{border-top:1px solid var(--border);padding-top:12px;font-size:18px;font-weight:700;color:var(--dark)}
+.empty{text-align:center;padding:60px 0;color:#78838C}
+.order-msg{margin-top:10px;padding:10px 14px;background:#EAF3EB;border:1px solid #BFE0C8;border-radius:8px;color:#1F6B3C;font-size:14px;display:none}
+
+/* Логистика */
+.logistics{border-left:3px solid var(--blue);background:#fff;border-radius:0 10px 10px 0;padding:18px 22px;margin:40px 0 56px}
+.logistics h3{font-size:14px;text-transform:uppercase;letter-spacing:.8px;color:var(--blue);margin-bottom:8px}
+.logistics p{font-size:14px}
+
+/* Оплата / доставка */
+.offer{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+@media(max-width:960px){.offer{grid-template-columns:repeat(2,1fr)}}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px solid var(--border)}
+.kv:last-child{border-bottom:none}
+.kv span:last-child{color:var(--dark);font-weight:600}
+
+/* Новости */
+.news-date{font-size:12px;color:#9AA6B2;margin-bottom:6px}
+
+/* Контакты */
+.contact-form{display:grid;gap:12px;max-width:420px}
+.contact-form input{padding:10px 14px;border:1px solid var(--border);border-radius:8px;font:inherit}
+
+/* Модальный опрос */
+.overlay{position:fixed;inset:0;background:rgba(17,21,28,.6);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.overlay.is-open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:28px;max-width:460px;width:100%;position:relative}
+.modal h2{color:var(--dark);font-size:20px;margin-bottom:14px}
+.modal .opt{display:block;padding:8px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:14px}
+.modal .opt:hover{border-color:var(--blue)}
+.modal-actions{display:flex;align-items:center;gap:14px;margin-top:16px;flex-wrap:wrap}
+.dont{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text);cursor:pointer;user-select:none}
+.dont input{width:16px;height:16px;accent-color:var(--blue);cursor:pointer}
+.modal-close{position:absolute;top:12px;right:14px;background:none;border:none;font-size:20px;color:#888;cursor:pointer}
+.thanks{display:none;text-align:center;padding:16px 0;color:var(--dark);font-weight:600}
+
+/* Уведомление */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--dark);color:#fff;padding:12px 20px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:1100}
+.toast.show{opacity:1}
+
+footer{background:var(--dark);color:var(--muted);padding:24px 0;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="container">
+    <a href="#" data-goto="contacts">Санкт-Петербург, ул. Матроса Железняка, 9</a>
+    <a href="tel:+78121234567">+7 (812) 123-45-67</a>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container">
+    <a class="logo" href="#" data-goto="home">Моя <span>компания</span></a>
+    <nav class="nav">
+      <button data-goto="home" class="active">Главная</button>
+      <button data-goto="about">О компании</button>
+      <button data-goto="catalog">Каталог товаров</button>
+      <button data-goto="delivery">Доставка и услуги</button>
+      <button data-goto="news">Новости</button>
+      <button data-goto="contacts">Контакты</button>
+      <button data-goto="cart">Корзина<span class="cart-badge hidden" id="cartBadge">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ГЛАВНАЯ -->
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="container">
+      <h1>Моя компания — качественные товары с быстрой доставкой</h1>
+      <p>Широкий ассортимент, выгодные цены и доставка по всей России. Заказывайте с доставкой на дом или в удобный пункт выдачи.</p>
+      <p style="margin-top:22px"><button class="btn" data-goto="catalog">Перейти в каталог</button></p>
+    </div>
+  </div>
+  <div class="section">
+    <div class="container">
+      <div class="grid grid-3">
+        <div class="card"><h3>Новинки</h3><p>Свежие поступления и актуальные модели сезона.</p></div>
+        <div class="card"><h3>Хиты продаж</h3><p>Проверенные товары, которые выбирают чаще всего.</p></div>
+        <div class="card"><h3>Эксклюзивные позиции</h3><p>Товары, которых нет в масс-маркете.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="logistics">
+      <h3>Логистика этой страницы</h3>
+      <p>Отправка в день заказа до 17:00. По Санкт-Петербургу — курьер в течение 24 часов (350 ₽, при заказе от 5 000 ₽ бесплатно). Самовывоз с ул. Матроса Железняка, 9 — в день обращения.</p>
+    </div>
+  </div>
+</section>
+
+<!-- О КОМПАНИИ -->
+<section class="page" id="page-about">
+  <div class="hero hero--purple">
+    <div class="container"><h1>О компании</h1><p>Наша цель — сделать качественные товары доступными для каждого</p></div>
+  </div>
+  <div class="section">
+    <div class="container grid grid-3">
+      <div class="card"><h3>История</h3><p>Мы работаем на рынке уже более 5 лет и за это время заслужили доверие тысяч клиентов по всей России. Тщательно отбираем поставщиков и проверяем каждую партию товара.</p></div>
+      <div class="card"><h3>Миссия</h3><p>Делать качественные товары доступными. Наши ценности — честность, надёжность и забота о клиенте.</p></div>
+      <div class="card"><h3>Команда</h3><p>Профессионалы, готовые помочь с выбором: консультации по телефону, в чате и по электронной почте в рабочие часы.</p></div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="logistics">
+      <h3>Логистика этой страницы</h3>
+      <p>Собственный склад в Санкт-Петербурге: приём товара и контроль качества проходят здесь же. Отгрузка со склада — с 9:00 до 17:00 в будние дни, резерв товара сохраняется 48 часов.</p>
+    </div>
+  </div>
+</section>
+
+<!-- КАТАЛОГ -->
+<section class="page" id="page-catalog">
+  <div class="section">
+    <div class="container">
+      <h2>Каталог товаров</h2>
+      <p class="sub">Ассортимент с фотографиями. Поиск и фильтр по категориям.</p>
+      <input class="search-catalog" id="catalogSearch" type="text" placeholder="Найти товар">
+      <div class="filters" id="catalogFilters"></div>
+      <div class="grid grid-4" id="catalogGrid"></div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="logistics">
+      <h3>Логистика этой страницы</h3>
+      <p>Доставка по РФ — СДЭК и Boxberry: 2–6 дней, от 190 ₽ (для заказов от 3 000 ₽ — бесплатно до ПВЗ). Товары со статусом «Новинка» отгружаются со следующего рабочего дня.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ДОСТАВКА -->
+<section class="page" id="page-delivery">
+  <div class="hero hero--cream">
+    <div class="container"><h2>Доставка и услуги</h2><p>Выберите удобный способ получения заказа</p></div>
+  </div>
+  <div class="section">
+    <div class="container">
+      <div class="offer">
+        <div class="card"><h3>Курьер по СПб</h3><p>Доставка на следующий рабочий день, интервал 2 часа на выбор.</p>
+          <div class="kv"><span>До 5 000 ₽</span><span>350 ₽</span></div>
+          <div class="kv"><span>От 5 000 ₽</span><span>бесплатно</span></div>
+          <div class="kv"><span>Срок</span><span>1 день</span></div></div>
+        <div class="card"><h3>Пункты выдачи</h3><p>Более 1 000 ПВЗ по России: СДЭК, Boxberry, магазины партнёров.</p>
+          <div class="kv"><span>Срок по РФ</span><span>2–6 дней</span></div>
+          <div class="kv"><span>Стоимость</span><span>от 190 ₽</span></div>
+          <div class="kv"><span>Хранение заказа</span><span>7 дней</span></div></div>
+        <div class="card"><h3>Почта России</h3><p>Доставка в любой населённый пункт страны, включая отдалённые регионы.</p>
+          <div class="kv"><span>Срок</span><span>5–12 дней</span></div>
+          <div class="kv"><span>Стоимость</span><span>от 250 ₽</span></div>
+          <div class="kv"><span>Наложенный платёж</span><span>доступен</span></div></div>
+        <div class="card"><h3>Оплата</h3><p>Банковской картой онлайн, при получении или через СБП. Чек и гарантийные обязательства — с каждым заказом.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="logistics">
+      <h3>Логистика этой страницы</h3>
+      <p>Сборка заказа — до 1 рабочего дня. Трек-номер приходит в SMS и на e-mail в момент передачи перевозчику. Возврат товара — в течение 14 дней со дня получения, обратная доставка — от 200 ₽.</p>
+    </div>
+  </div>
+</section>
+
+<!-- НОВОСТИ -->
+<section class="page" id="page-news">
+  <div class="section">
+    <div class="container">
+      <h2>Новости и акции</h2>
+      <p class="sub">Будьте в курсе последних событий</p>
+      <div class="grid grid-3">
+        <div class="card"><p class="news-date">28 ноября 2026</p><h3>Новое поступление</h3><p>Свежие коллекции товаров уже на этой неделе — раздел «Новинки» обновляется каждый вторник.</p></div>
+        <div class="card"><p class="news-date">20 ноября 2026</p><h3>Скидки до 30%</h3><p>До конца месяца действуют скидки на популярные категории товаров. Количество ограничено.</p></div>
+        <div class="card"><p class="news-date">12 ноября 2026</p><h3>Промокод на первый заказ</h3><p>Подпишитесь на рассылку и получите скидку 10% на первую покупку.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="logistics">
+      <h3>Логистика этой страницы</h3>
+      <p>Для заказов по акциям действует бесплатная курьерская доставка по СПб и бесплатная отправка до ПВЗ по России. Сроки стандартные: СПб — 1 день, РФ — 2–6 дней.</p>
+    </div>
+  </div>
+</section>
+
+<!-- КОНТАКТЫ -->
+<section class="page" id="page-contacts">
+  <div class="section">
+    <div class="container">
+      <h2>Контакты</h2>
+      <p class="sub">Мы всегда рады вашим звонкам и сообщениям</p>
+      <div class="grid grid-4">
+        <div class="card"><h3>Адрес</h3><p>Санкт-Петербург, ул. Матроса Железняка, 9</p></div>
+        <div class="card"><h3>Телефон</h3><p><a href="tel:+78121234567">+7 (812) 123-45-67</a></p></div>
+        <div class="card"><h3>Email</h3><p><a href="mailto:info@mycompany.ru">info@mycompany.ru</a></p></div>
+        <div class="card"><h3>Режим работы</h3><p>Пн–Пт с 9:00 до 20:00, Сб–Вс с 10:00 до 18:00</p></div>
+      </div>
+      <div class="card" style="margin-top:24px;max-width:460px">
+        <h3>Обратный звонок</h3>
+        <p style="margin-bottom:12px">Оставьте заявку, и мы перезвоним в течение 15 минут в рабочее время.</p>
+        <form class="contact-form" id="callbackForm">
+          <input type="text" placeholder="Ваше имя" required>
+          <input type="tel" placeholder="Телефон" required>
+          <button class="btn" type="submit">Заказать звонок</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="logistics">
+      <h3>Логистика этой страницы</h3>
+      <p>Самовывоз: ул. Матроса Железняка, 9 — вход со двора, заказ готовится к выдаче в течение 2 часов после подтверждения. Приезжайте с номером заказа и документом, удостоверяющим личность.</p>
+    </div>
+  </div>
+</section>
+
+<!-- КОРЗИНА -->
+<section class="page" id="page-cart">
+  <div class="section">
+    <div class="container">
+      <h2>Корзина</h2>
+      <p class="sub">Проверьте состав заказа перед оформлением</p>
+      <div class="cart-layout">
+        <div id="cartList"></div>
+        <div class="summary">
+          <div class="row"><span>Товары</span><span id="sumItems">0 ₽</span></div>
+          <div class="row"><span>Доставка курьером по СПб</span><span id="sumDelivery">350 ₽</span></div>
+          <div class="row"><span style="color:#78838C;font-size:13px">Бесплатно при заказе от 3 000 ₽</span><span></span></div>
+          <div class="row total"><span>Итого</span><span id="sumTotal">0 ₽</span></div>
+          <p style="margin:14px 0"><button class="btn" style="width:100%" id="checkoutBtn">Оформить заказ</button></p>
+          <div class="order-msg" id="orderMsg">Заказ оформлен. Менеджер свяжется с вами для подтверждения.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="logistics">
+      <h3>Логистика этой страницы</h3>
+      <p>После оформления заказа сборка занимает до 1 рабочего дня. Курьерская доставка по СПб — 350 ₽ (бесплатно от 3 000 ₽), отправка до ПВЗ по России — от 190 ₽, 2–6 дней.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    © 2026 «Моя компания». Все права защищены.<br>
+    СПб, ул. Матроса Железняка, 9 · +7 (812) 123-45-67
+  </div>
+</footer>
+
+<!-- ОПРОС -->
+<div class="overlay" id="surveyOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="surveyClose">✕</button>
+    <div id="surveyBody">
+      <h2>Помогите нам стать лучше</h2>
+      <p style="margin-bottom:12px">Как вы узнали о нашем магазине?</p>
+      <div id="surveyOptions">
+        <label class="opt"><input type="radio" name="src"> Поисковик</label>
+        <label class="opt"><input type="radio" name="src"> Соцсети</label>
+        <label class="opt"><input type="radio" name="src"> От друзей и знакомых</label>
+        <label class="opt"><input type="radio" name="src"> Реклама</label>
+        <label class="opt"><input type="radio" name="src"> Другое</label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn--sm" id="surveySubmit">Отправить</button>
+        <label class="dont"><input type="checkbox" id="surveyNever"> Не напоминать</label>
+      </div>
+    </div>
+    <div class="thanks" id="surveyThanks">Спасибо за ответ. Нам очень важно ваше мнение.</div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Товар добавлен в корзину</div>
+
+<script>
+// ---------- Данные каталога ----------
+var PRODUCTS = [
+  {id:1,  name:'Наушники беспроводные',            cat:'Электроника', price:3490,  old:4990,  badge:'ХИТ', disc:30, img:'https://commons.wikimedia.org/wiki/Special:FilePath/Bose_QuietComfort_35_II_Wireless_Headphones.jpg?width=640'},
+  {id:2,  name:'Умная колонка',                    cat:'Электроника', price:5990,                                     img:'https://commons.wikimedia.org/wiki/Special:FilePath/Bluetooth_speaker_01.jpg?width=640'},
+  {id:3,  name:'Портативный аккумулятор 10 000 мАч',cat:'Электроника', price:1890, badge:'НОВИНКА',                   img:'https://commons.wikimedia.org/wiki/Special:FilePath/Power_bank.JPG?width=640'},
+  {id:4,  name:'Робот-пылесос',                    cat:'Дом и кухня', price:14990, old:17990, badge:'ХИТ', disc:17, img:'https://commons.wikimedia.org/wiki/Special:FilePath/Mi_Robot_Vacuum.jpeg?width=640'},
+  {id:5,  name:'Набор кастрюль, 5 предметов',      cat:'Дом и кухня', price:6490,                                     img:'https://commons.wikimedia.org/wiki/Special:FilePath/Pot_(IMG_0261).jpg?width=640'},
+  {id:6,  name:'Термокружка 500 мл',               cat:'Дом и кухня', price:1290, badge:'НОВИНКА',                   img:'https://commons.wikimedia.org/wiki/Special:FilePath/Thermos_flask_with_hot_water.jpg?width=640'},
+  {id:7,  name:'Кофемашина электрическая',         cat:'Дом и кухня', price:2390,                                     img:'https://commons.wikimedia.org/wiki/Special:FilePath/Espresso_machine.jpg?width=640'},
+  {id:8,  name:'Коврик для йоги',                  cat:'Спорт',       price:1590,                                     img:'https://commons.wikimedia.org/wiki/Special:FilePath/Yoga_mat.jpg?width=640'},
+  {id:9,  name:'Гантели разборные 2 × 10 кг',      cat:'Спорт',       price:4990,  old:5990,  badge:'ХИТ', disc:17, img:'https://commons.wikimedia.org/wiki/Special:FilePath/Dumbells.jpg?width=640'},
+  {id:10, name:'Фитнес-браслет',                   cat:'Спорт',       price:3290, badge:'НОВИНКА',                   img:'https://commons.wikimedia.org/wiki/Special:FilePath/Fitness_bracelet.jpg?width=640'},
+  {id:11, name:'Рюкзак городской 20 л',            cat:'Аксессуары',  price:2790,                                     img:'https://commons.wikimedia.org/wiki/Special:FilePath/Backpack.jpg?width=640'},
+  {id:12, name:'Кошелёк кожаный',                  cat:'Аксессуары',  price:1990, badge:'НОВИНКА',                   img:'https://commons.wikimedia.org/wiki/Special:FilePath/Leather_wallets_09.JPG?width=640'}
+];
+
+// ---------- Навигация ----------
+var pages = ['home','about','catalog','delivery','news','contacts','cart'];
+function showPage(name){
+  if(pages.indexOf(name)<0) name='home';
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav button').forEach(function(b){
+    b.classList.toggle('active', b.dataset.goto===name);
+  });
+  window.scrollTo(0,0);
+  if(name==='cart') renderCart();
+}
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-goto]');
+  if(el){ e.preventDefault(); showPage(el.dataset.goto); }
+});
+
+// ---------- Каталог ----------
+var cats = ['Все'].concat(PRODUCTS.map(function(p){return p.cat;})
+  .filter(function(c,i,a){return a.indexOf(c)===i;}));
+var currentCat = 'Все';
+var filterBox = document.getElementById('catalogFilters');
+cats.forEach(function(c){
+  var b = document.createElement('button');
+  b.className = 'chip' + (c==='Все' ? ' active' : '');
+  b.textContent = c;
+  b.onclick = function(){
+    currentCat = c;
+    filterBox.querySelectorAll('.chip').forEach(function(x){x.classList.remove('active');});
+    b.classList.add('active');
+    renderCatalog();
+  };
+  filterBox.appendChild(b);
+});
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function rub(n){return n.toLocaleString('ru-RU') + ' ₽';}
+function renderCatalog(){
+  var q = document.getElementById('catalogSearch').value.trim().toLowerCase();
+  var grid = document.getElementById('catalogGrid');
+  grid.innerHTML = '';
+  PRODUCTS.forEach(function(p){
+    if(currentCat!=='Все' && p.cat!==currentCat) return;
+    if(q && p.name.toLowerCase().indexOf(q)<0) return;
+    var tags='';
+    if(p.badge==='ХИТ') tags += '<span class="badge">ХИТ</span>';
+    if(p.badge==='НОВИНКА') tags += '<span class="badge badge--new">НОВИНКА</span>';
+    if(p.disc) tags += '<span class="badge badge--disc">-' + p.disc + '%</span>';
+    var priceHtml = rub(p.price) + (p.old ? ' <span class="old">' + rub(p.old) + '</span>' : '');
+    var div = document.createElement('div');
+    div.className = 'pcard';
+    div.innerHTML =
+      '<div class="ph" data-cat="' + esc(p.cat) + '">' +
+        '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy" ' +
+        'onerror="this.parentNode.classList.add(\'ph-fallback\');this.remove();">' +
+      '</div>' +
+      '<div class="pinfo">' +
+        '<div class="pcat">' + esc(p.cat) + '</div>' +
+        '<div class="pname">' + esc(p.name) + '</div>' +
+        '<div class="prow"><span class="price">' + priceHtml + '</span></div>' +
+        '<div class="pfoot"><span class="tags">' + tags + '</span>' +
+        '<button class="btn btn--sm" onclick="addToCart(' + p.id + ')">В корзину</button></div>' +
+      '</div>';
+    grid.appendChild(div);
+  });
+}
+document.getElementById('catalogSearch').addEventListener('input', renderCatalog);
+
+// ---------- Корзина ----------
+function loadCart(){
+  try { return JSON.parse(sessionStorage.getItem('cart') || '{}'); } catch(e){ return {}; }
+}
+function saveCart(c){ sessionStorage.setItem('cart', JSON.stringify(c)); }
+function addToCart(id){
+  var c = loadCart();
+  c[id] = (c[id] || 0) + 1;
+  saveCart(c);
+  updateBadge();
+  var t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function(){ t.classList.remove('show'); }, 2000);
+}
+function changeQty(id, d){
+  var c = loadCart();
+  if(!c[id]) return;
+  c[id] += d;
+  if(c[id] <= 0) delete c[id];
+  saveCart(c);
+  updateBadge();
+  renderCart();
+}
+function removeItem(id){
+  var c = loadCart();
+  delete c[id];
+  saveCart(c);
+  updateBadge();
+  renderCart();
+}
+function cartCount(){
+  var c = loadCart(), n = 0;
+  for(var k in c) n += c[k];
+  return n;
+}
+function updateBadge(){
+  var n = cartCount(), b = document.getElementById('cartBadge');
+  b.textContent = n;
+  b.classList.toggle('hidden', n===0);
+}
+function freeDelivery(sum){ return sum >= 3000; }
+function renderCart(){
+  var c = loadCart();
+  var list = document.getElementById('cartList');
+  if(cartCount()===0){
+    list.innerHTML = '<div class="empty">Корзина пуста. Перейдите в <a href="#" data-goto="catalog">каталог</a>, чтобы выбрать товары.</div>';
+    document.getElementById('sumItems').textContent = '0 ₽';
+    document.getElementById('sumDelivery').textContent = '350 ₽';
+    document.getElementById('sumTotal').textContent = '0 ₽';
+    document.getElementById('checkoutBtn').disabled = false;
+    document.getElementById('orderMsg').style.display = 'none';
+    return;
+  }
+  list.innerHTML = '';
+  var sum = 0;
+  PRODUCTS.forEach(function(p){
+    if(!c[p.id]) return;
+    sum += p.price * c[p.id];
+    var row = document.createElement('div');
+    row.className = 'citem';
+    row.style.marginBottom = '12px';
+    row.innerHTML =
+      '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" onerror="this.style.visibility=\'hidden\'">' +
+      '<div><div style="color:var(--dark);font-weight:600">' + esc(p.name) + '</div>' +
+      '<div style="font-size:13px;color:#9AA6B2">' + esc(p.cat) + ' · ' + rub(p.price) + '</div>' +
+      '<div class="qty" style="margin-top:6px">' +
+        '<button onclick="changeQty(' + p.id + ',-1)">−</button>' +
+        '<span>' + c[p.id] + '</span>' +
+        '<button onclick="changeQty(' + p.id + ',1)">+</button>' +
+      '</div></div>' +
+      '<div class="sum">' + rub(p.price * c[p.id]) +
+        '<div style="margin-top:6px"><button class="link-danger" onclick="removeItem(' + p.id + ')">Удалить</button></div>' +
+      '</div>';
+    list.appendChild(row);
+  });
+  var del = freeDelivery(sum) ? 0 : 350;
+  document.getElementById('sumItems').textContent = rub(sum);
+  document.getElementById('sumDelivery').textContent = del===0 ? 'бесплатно' : rub(del);
+  document.getElementById('sumTotal').textContent = rub(sum + del);
+  document.getElementById('orderMsg').style.display = 'none';
+}
+document.getElementById('checkoutBtn').onclick = function(){
+  if(cartCount()===0) return;
+  document.getElementById('orderMsg').style.display = 'block';
+};
+document.getElementById('callbackForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  this.reset();
+  showToast('Заявка отправлена. Мы перезвоним в течение 15 минут.');
+});
+
+// ---------- Уведомление ----------
+function showToast(text){
+  var t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+// ---------- Опрос ----------
+var overlay = document.getElementById('surveyOverlay');
+var neverCheckbox = document.getElementById('surveyNever');
+function surveyBlocked(){ return localStorage.getItem('surveyNever') === '1'; }
+function closeSurvey(){
+  if(neverCheckbox.checked) localStorage.setItem('surveyNever','1');
+  overlay.classList.remove('is-open');
+  sessionStorage.setItem('surveyShown','1');
+}
+function submitSurvey(){
+  var chosen = document.querySelector('input[name="src"]:checked');
+  if(!chosen){
+    var warn = document.getElementById('surveyOptions');
+    if(!document.getElementById('surveyWarn')){
+      var p = document.createElement('p');
+      p.id = 'surveyWarn';
+      p.style.color = '#D23B3B';
+      p.style.fontSize = '13px';
+      p.textContent = 'Выберите вариант, чтобы отправить ответ';
+      warn.parentNode.insertBefore(p, warn.nextSibling);
+    }
+    return;
+  }
+  document.getElementById('surveyBody').style.display = 'none';
+  document.getElementById('surveyThanks').style.display = 'block';
+  setTimeout(function(){
+    if(neverCheckbox.checked) localStorage.setItem('surveyNever','1');
+    overlay.classList.remove('is-open');
+    sessionStorage.setItem('surveyShown','1');
+  }, 1600);
+}
+document.getElementById('surveyClose').onclick = closeSurvey;
+document.getElementById('surveySubmit').onclick = submitSurvey;
+overlay.addEventListener('click', function(e){ if(e.target===overlay) closeSurvey(); });
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape' && overlay.classList.contains('is-open')) closeSurvey();
+});
+if(!surveyBlocked() && !sessionStorage.getItem('surveyShown')){
+  setTimeout(function(){ overlay.classList.add('is-open'); }, 1200);
+}
+
+// ---------- Инициализация ----------
+renderCatalog();
+updateBadge();
+renderCart();
+</script>
+</body>
+</html>
